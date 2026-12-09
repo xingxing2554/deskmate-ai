@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeskMate AI · 游戏技能与适配插件中心</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #131b31; --card-hover: #192442;
+    --border: rgba(148, 163, 184, 0.16); --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --accent2: #818cf8; --green: #34d399; --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 15% 10%, #172554 0%, var(--bg) 52%);
+    color: var(--text); min-height: 100vh; padding: 32px 24px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .hero {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+    flex-wrap: wrap; margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent);
+    background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: 0.3px; }
+  .sub { color: var(--muted); margin-top: 8px; font-size: 14px; max-width: 640px; line-height: 1.6; }
+  .stats { display: flex; gap: 14px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 18px; min-width: 120px; text-align: center;
+  }
+  .stat b { display: block; font-size: 22px; color: var(--accent); }
+  .stat span { font-size: 12px; color: var(--muted); }
+
+  .upload-bar {
+    background: rgba(19, 27, 49, 0.8); border: 1.5px dashed rgba(56, 189, 248, 0.4);
+    border-radius: 14px; padding: 18px 22px; margin-bottom: 26px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .upload-bar p { font-size: 14px; color: var(--muted); }
+  .upload-bar strong { color: var(--text); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: 0.2s;
+  }
+  .card:hover { background: var(--card-hover); transform: translateY(-2px); border-color: rgba(56,189,248,0.35); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+  .pill-blue { background: rgba(129,140,248,0.16); color: #a5b4fc; }
+  .pill-green { background: rgba(52,211,153,0.15); color: var(--green); }
+  .card h2 { font-size: 18px; }
+  .meta { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+  .desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; flex: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 11.5px; color: #bae6fd; background: rgba(56,189,248,0.1);
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  button, .btn-link {
+    border: none; border-radius: 9px; padding: 8px 13px; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0b1020; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { background: rgba(148,163,184,0.12); color: var(--text); }
+  .btn-ghost:hover { background: rgba(148,163,184,0.22); }
+  .btn-danger { background: rgba(248,113,113,0.15); color: var(--red); }
+  .btn-danger:hover { background: rgba(248,113,113,0.25); }
+
+  .proto-box {
+    margin-top: 32px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 24px;
+  }
+  .proto-box h3 { font-size: 16px; margin-bottom: 8px; color: var(--accent); }
+  .proto-box pre {
+    background: #070b16; padding: 14px; border-radius: 10px; overflow-x: auto;
+    font-size: 12.5px; color: #93c5fd; line-height: 1.55; margin-top: 10px;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.75); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #11192e; border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 24px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal pre { white-space: pre-wrap; font-family: inherit; line-height: 1.75; color: #cbd5e1; font-size: 14px; }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: #1e293b; border: 1px solid var(--accent);
+    color: var(--text); padding: 11px 18px; border-radius: 10px; font-size: 13.5px; display: none; z-index: 100;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="badge">DeskMate AI · 开放游戏适配生态 v1.0</span>
+      <h1>游戏技能与底层适配插件中心</h1>
+      <p class="sub">主程序零硬编码、不膨胀。按你常玩的游戏自由下载适配包与配置文档，或导入社区开发者制作的 <code>.zip</code> 技能包，一键热装即可让桌灵解锁毫秒级原生游戏操控。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="cnt-installed">0</b><span>已安装插件</span></div>
+      <div class="stat"><b id="cnt-tools">0</b><span>已激活语音技能</span></div>
+    </div>
+  </div>
+
+  <div class="upload-bar">
+    <div>
+      <strong>导入本地 / 社区游戏适配包（.zip）</strong>
+      <p>任何包含标准 <code>manifest.json</code> 的游戏技能压缩包均可一键热加载，无需重启桌灵。</p>
+    </div>
+    <div>
+      <input type="file" id="zip-input" accept=".zip" style="display:none" />
+      <button class="btn-primary" onclick="document.getElementById('zip-input').click()">+ 导入 .zip 技能包</button>
+    </div>
+  </div>
+
+  <div class="grid" id="store-grid"></div>
+
+  <div class="proto-box">
+    <h3>开发者开放协议：如何 10 分钟为任意游戏编写 DeskMate 适配包？</h3>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.6;">
+      只需打包一个包含 <code>manifest.json</code>、<code>guide.md</code> 与游戏侧本地桥接脚本的 <code>.zip</code> 文件。DeskMate 后端会自动把 <code>tools</code> 列表注入大模型 Tool Calling，并通过本地 HTTP 端口零延迟调用游戏原生能力。
+    </p>
+    <pre>{
+  "id": "my-game-bridge",
+  "name": "《我的游戏》适配包",
+  "game": "MyGame",
+  "port": 8768,
+  "tools": [
+    { "name": "plugin_mygame_state", "description": "读取角色状态", "method": "GET", "endpoint": "/state" },
+    { "name": "plugin_mygame_act",   "description": "执行自动采集", "method": "POST", "endpoint": "/action/collect" }
+  ]
+}</pre>
+  </div>
+</div>
+
+<div class="modal-bg" id="doc-modal" onclick="if(event.target===this) closeDoc()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="doc-title">适配文档</h2>
+      <button class="btn-ghost" onclick="closeDoc()">关闭</button>
+    </div>
+    <pre id="doc-body"></pre>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let PACKS = [];
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2800);
+}
+async function loadStore() {
+  const res = await fetch('/api/plugins/store');
+  const data = await res.json();
+  PACKS = data.packs || [];
+  let instCnt = 0, toolCnt = 0;
+  PACKS.forEach(p => { if (p.installed && p.enabled) { instCnt++; toolCnt += (p.tools || []).length; } });
+  document.getElementById('cnt-installed').textContent = instCnt;
+  document.getElementById('cnt-tools').textContent = toolCnt;
+
+  const grid = document.getElementById('store-grid');
+  grid.innerHTML = PACKS.map(p => `
+    <div class="card">
+      <div class="card-top">
+        <span class="pill pill-blue">${p.status_badge || '社区插件'}</span>
+        ${p.installed ? `<span class="pill pill-green">${p.enabled ? '已启用 · 技能就绪' : '已安装 · 已暂停'}</span>` : ''}
+      </div>
+      <h2>${p.name}</h2>
+      <div class="meta">
+        <span>适配器: ${p.adapter_type || 'HTTP'}</span>
+        <span>端口: ${p.port}</span>
+        <span>技能数: ${(p.tools || []).length}</span>
+      </div>
+      <div class="desc">${p.summary || ''}</div>
+      <div class="chips">
+        ${(p.voice_examples || []).map(v => `<span class="chip">“${v}”</span>`).join('')}
+      </div>
+      <div class="actions">
+        ${!p.installed
+          ? `<button class="btn-primary" onclick="installPack('${p.id}')">一键热装</button>`
+          : `<button class="btn-danger" onclick="uninstallPack('${p.id}')">卸载插件</button>`}
+        <a class="btn-link btn-ghost" href="/api/plugins/download/${p.id}" download>下载 .zip 包</a>
+        <button class="btn-ghost" onclick="openDoc('${p.id}')">适配文档</button>
+      </div>
+    </div>
+  `).join('');
+}
+async function installPack(id) {
+  const r = await fetch('/api/plugins/install/' + id, { method: 'POST' });
+  const d = await r.json();
+  showToast(d.ok ? '已热装并激活语音技能！' : ('安装失败: ' + d.error));
+  loadStore();
+}
+async function uninstallPack(id) {
+  await fetch('/api/plugins/' + id, { method: 'DELETE' });
+  showToast('已卸载该游戏适配包');
+  loadStore();
+}
+function openDoc(id) {
+  const p = PACKS.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('doc-title').textContent = p.name + ' · 适配与指令文档';
+  document.getElementById('doc-body').textContent = p.guide_md || '暂无文档';
+  document.getElementById('doc-modal').classList.add('open');
+}
+function closeDoc() { document.getElementById('doc-modal').classList.remove('open'); }
+
+document.getElementById('zip-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch('/api/plugins/upload', { method: 'POST', body: fd });
+  const d = await r.json();
+  showToast(d.ok ? `已导入并激活：${d.plugin.name}` : ('导入失败：' + d.error));
+  e.target.value = '';
+  loadStore();
+});
+loadStore();
+</script>
+</body>
+</html>

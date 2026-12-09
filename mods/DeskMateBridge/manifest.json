@@ -1,0 +1,9 @@
+{
+  "Name": "DeskMateBridge",
+  "Author": "DeskMateAI",
+  "Version": "1.0.0",
+  "Description": "Local HTTP bridge for DeskMate AI to read state and run native pathfinding/farming tasks.",
+  "UniqueID": "DeskMateAI.DeskMateBridge",
+  "EntryDll": "DeskMateBridge.dll",
+  "MinimumApiVersion": "4.0.0"
+}

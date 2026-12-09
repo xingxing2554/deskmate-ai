@@ -1,0 +1,177 @@
+{
+  "id": "stardew-smapi-bridge",
+  "name": "《星露谷物语》SMAPI 底层桥接包",
+  "game": "Stardew Valley",
+  "process": "Stardew Valley.exe",
+  "adapter_type": "SMAPI HTTP Bridge (C#)",
+  "version": "1.2.0",
+  "port": 8765,
+  "status_badge": "标杆实战包",
+  "summary": "跨地图 BFS 自动寻路 + 买种子 + 10 大种田采集技能（砍树/清杂草/收菜/锄地/播种/浇水/摸动物）+ NPC 对话实时皮一下！",
+  "voice_examples": [
+    "去皮埃尔商店帮我买 5 包种子",
+    "带我回农场",
+    "帮我锄地再播种浇水",
+    "帮我砍两棵树"
+  ],
+  "tools": [
+    {
+      "name": "plugin_stardew_state",
+      "description": "读取《星露谷物语》底层实时状态（角色坐标、体力、金钱、附近杂草/树枝/石头/干涸作物数量）。",
+      "method": "GET",
+      "endpoint": "/state",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "plugin_stardew_clear",
+      "description": "在《星露谷物语》中调用游戏原生寻路自动清理附近杂草(weeds)、树枝(twigs)、石头(stones)、捡野果(forage)或砍伐成熟大树(trees)。",
+      "method": "POST",
+      "endpoint": "/action/clear",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "all",
+              "weeds",
+              "twigs",
+              "stones",
+              "forage"
+            ],
+            "description": "清理目标类型"
+          },
+          "count": {
+            "type": "integer",
+            "description": "清理数量，默认 5"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_stardew_water",
+      "description": "在《星露谷物语》中自动寻找附近未浇水的农作物并切换水壶寻路浇水。",
+      "method": "POST",
+      "endpoint": "/action/water",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "浇水格数，默认 10"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_stardew_stop",
+      "description": "立刻急停《星露谷物语》当前自动寻路和采集任务，交还控制权给玩家。",
+      "method": "POST",
+      "endpoint": "/action/stop",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "plugin_stardew_harvest",
+      "description": "在《星露谷物语》中自动寻找周围成熟可收获的农作物并寻路收菜。",
+      "method": "POST",
+      "endpoint": "/action/harvest",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "收获数量，默认 15"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_stardew_hoe",
+      "description": "在《星露谷物语》中自动寻找附近空地并切换锄头翻土开荒。",
+      "method": "POST",
+      "endpoint": "/action/hoe",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "翻土格数，默认 6"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_stardew_plant",
+      "description": "在《星露谷物语》中自动使用快捷栏里的种子，寻路到已翻好的空田自动播种。",
+      "method": "POST",
+      "endpoint": "/action/plant",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "播种格数，默认 10"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_stardew_pet",
+      "description": "在《星露谷物语》农场或鸡舍畜棚里自动寻路抚摸周围未摸过的小动物加好感度。",
+      "method": "POST",
+      "endpoint": "/action/pet",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "抚摸数量，默认 10"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_stardew_goto",
+      "description": "在《星露谷物语》中开启跨地图自动寻路，带角色走去指定地点（Farm农场/FarmHouse农舍/Town小镇/SeedShop皮埃尔商店/Beach海滩/Mountain山区/Forest森林）。",
+      "method": "POST",
+      "endpoint": "/action/goto",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "目的地名称，如 SeedShop、Farm、Town、Beach、Mountain"
+          }
+        },
+        "required": [
+          "destination"
+        ]
+      }
+    },
+    {
+      "name": "plugin_stardew_buy_seeds",
+      "description": "自动跨地图寻路前往皮埃尔杂货店柜台并帮玩家购买种子包放入背包（支持防风草/土豆/花椰菜/甜瓜/蓝莓/南瓜/蔓越莓，默认按当前季节自动挑选）。",
+      "method": "POST",
+      "endpoint": "/action/buy_seeds",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "seed_name": {
+            "type": "string",
+            "description": "种子名称，不指定填 auto"
+          },
+          "count": {
+            "type": "integer",
+            "description": "购买包数，默认 5"
+          }
+        }
+      }
+    }
+  ]
+}

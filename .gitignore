@@ -1,0 +1,37 @@
+# === 隐私与敏感配置（严禁提交） ===
+backend/.env
+assets/memory.json
+config.json
+
+# === 打包产物与大文件 ===
+release/
+*.exe
+*.blockmap
+*.zip
+!assets/plugin_repo/*.zip
+*.pth
+*.ckpt
+
+# === Python 虚拟环境与构建缓存 ===
+backend/.venv/
+backend/venv/
+backend/build/
+backend/dist/
+backend/*.spec
+**/__pycache__/
+*.pyc
+
+# === Node / Vite 构建产物 ===
+frontend/node_modules/
+frontend/dist/
+
+# === C# / .NET 构建产物 ===
+mods/**/bin/
+mods/**/obj/
+
+# === 开发期临时脚本与系统垃圾 ===
+_archive_patches/
+patch_*.py
+prepare_packaging.py
+.DS_Store
+Thumbs.db
